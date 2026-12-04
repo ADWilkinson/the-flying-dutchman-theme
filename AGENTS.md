@@ -1,1 +1,1 @@
-Use the existing project entry points and checks.
+For palette choices and Marketplace releases, see [the contributor guide](CONTRIBUTING.md).
