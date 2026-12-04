@@ -1,47 +1,12 @@
 # Contributing
 
-Thanks for helping improve The Flying Dutchman.
+Install the development dependencies with `bun install` before running `bun test`. The packaging tests use the checked-in VSIX configuration and the installed packager.
 
-## The one rule: never hand-edit the theme files
+This is a pure theme. Keep extension runtime code and activation hooks out of the package. The three variants share their hues. Keep syntax roles similar in brightness, with warm brass and one coral accent against the ocean palette.
 
-Every file under `themes/`, `ghostty/`, `iterm/`, `sublime-text/`, `vim/`,
-`warp/`, and `windows-terminal/` is **generated**. The single source of truth is
-[`scripts/palette.mjs`](scripts/palette.mjs).
+Change colors in [the palette](scripts/palette.mjs). To add an editor, add an emitter in [the emitters](scripts/emitters.mjs) and register its output in [the generator](scripts/build-themes.mjs). Run `bun run build:themes` and commit the resulting editor files.
 
-```bash
-bun scripts/build-themes.mjs           # regenerate every editor + variant
-bun scripts/build-themes.mjs --check   # WCAG report + byte-identical generated files (read-only)
-bun test                               # clean tree passes; stale/missing generated files fail without being rewritten
-```
-
-`--check` never creates, overwrites, or repairs generated files. It exits
-non-zero and names the path when any output is missing or does not match the
-palette and emitters exactly.
-
-`bun scripts/check-published.mjs` is separate: it asks the Marketplace what it
-actually serves and warns when `package.json` has moved ahead. It never fails a
-build — add `--strict` to turn it into a post-publish readback.
-
-The scripts under `scripts/` are plain ESM with no dependencies. `bun test`
-does need `bun install` first: the packaging test runs `vsce ls` to assert the vsix
-ships exactly the seven files a user should receive.
-
-## Changing a colour
-
-1. Edit the relevant role in `scripts/palette.mjs`. Colours are authored in HSL
-   so the three variants stay tonal siblings — change a hue once and it moves
-   everywhere consistently.
-2. Run `bun scripts/build-themes.mjs` and commit the regenerated files together
-   with the palette change.
-3. Keep every role at **≥ 4.5:1** against its editor background (`--check`
-   enforces this, and that generated files still match). Comments and
-   punctuation may sit at AA-large (3:1).
-
-## Adding an editor
-
-Add an emitter to [`scripts/emitters.mjs`](scripts/emitters.mjs) that consumes the
-shared role names, wire it into `build-themes.mjs`, and open a PR with the
-generated output included.
+Before publishing, bump the package version and write its release notes. After publication, run `bun run check:published -- --strict` until the Marketplace serves that version.
 
 ## Reporting
 
