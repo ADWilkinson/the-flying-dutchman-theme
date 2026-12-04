@@ -1,1 +1,1 @@
-CLAUDE.md
+Use the existing project entry points and checks.
